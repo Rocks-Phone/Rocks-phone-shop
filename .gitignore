@@ -1,0 +1,11 @@
+# Real keys / local config — NEVER push these to GitHub
+supabase-config.js
+whatsapp-config.js
+# Electron build output
+electron/dist/
+electron/node_modules/
+# Capacitor / Android build output
+android-customer/app/build/
+android-customer/build/
+*.keystore
+*.jks

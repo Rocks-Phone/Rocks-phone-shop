@@ -29,7 +29,42 @@ function seed(){return {seq:1004,repairs:[
  requested:[{item:'شاشة iPhone 15 Pro',who:'كريم — 0655998877',date:'2026-12-03',done:false}],
  logs:[], settings:{lat:'35.5550',lng:'6.1740',radius:300}};}
 function load(){try{state=JSON.parse(localStorage.getItem(KEY))}catch(e){state=null} if(!state||!state.repairs){state=seed();save()} }
-function save(){localStorage.setItem(KEY,JSON.stringify(state))}
+function save(){localStorage.setItem(KEY,JSON.stringify(state));try{if(window.RockSync)window.RockSync.queueSync()}catch(e){}}
+// Hooks used by sync.js (offline-first Supabase sync, optional)
+window.__rockState=function(){return state};
+window.__rockReload=function(){try{fillPartSelect();renderDashboard()}catch(e){}};
+// --- WhatsApp Business API (optional) — falls back to wa.me links ---
+function waBusinessConfigured(){try{return !!(window.WHATSAPP_CONFIG&&window.WHATSAPP_CONFIG.accessToken&&window.WHATSAPP_CONFIG.phoneNumberId)}catch(e){return false}}
+async function sendWhatsAppBusiness(phone,msg,template){
+ if(!waBusinessConfigured())return false;
+ try{
+  const cfg=window.WHATSAPP_CONFIG;
+  const res=await fetch('https://graph.facebook.com/v19.0/'+cfg.phoneNumberId+'/messages',{method:'POST',
+   headers:{'Authorization':'Bearer '+cfg.accessToken,'Content-Type':'application/json'},
+   body:JSON.stringify({messaging_product:'whatsapp',to:waNum(phone),type:'template',
+    template:{name:template||cfg.templateReady||'repair_ready',language:{code:'ar'},
+     components:[{type:'body',parameters:[{type:'text',text:msg}]}]}})});
+  if(!res.ok)return false;
+  state.logs.push({date:new Date().toLocaleString('ar'),text:'واتساب Business أُرسلت إلى '+phone+': '+msg});save();
+  return true;
+ }catch(e){return false}}
+// --- Geofence (customer opt-in only, checked once when the customer asks) ---
+function shopCoords(){const s=(state&&state.settings)||{};return {lat:parseFloat(s.lat||'35.5550'),lng:parseFloat(s.lng||'6.1740'),radius:parseInt(s.radius||300,10)}}
+function haversineM(a,b,c,d){const R=6371000,toRad=x=>x*Math.PI/180;const dLa=toRad(c-a),dLo=toRad(d-b);const h=Math.sin(dLa/2)**2+Math.cos(toRad(a))*Math.cos(toRad(c))*Math.sin(dLo/2)**2;return 2*R*Math.asin(Math.sqrt(h))}
+function geoOptIn(){try{return localStorage.getItem('rocksphone_geo_optin')==='1'}catch(e){return false}}
+function setGeoOptIn(on){try{localStorage.setItem('rocksphone_geo_optin',on?'1':'0')}catch(e){}const el=$('geoBox');if(el)el.classList.toggle('hidden',!on);const cb=$('geoOpt');if(cb)cb.checked=!!on}
+function checkGeofence(){
+ const out=$('geoOut');if(!geoOptIn()){if(out)out.textContent='فعّل أولاً خيار "تذكيرني عند اقترابي من المحل" أعلاه.';return}
+ if(!navigator.geolocation){if(out)out.textContent='متصفحك لا يدعم تحديد الموقع.';return}
+ if(out)out.textContent='جارٍ تحديد موقعك… (مرة واحدة فقط، ولا يُرسل موقعك إلى أي خادم)';
+ navigator.geolocation.getCurrentPosition(function(pos){
+  const s=shopCoords();const d=Math.round(haversineM(pos.coords.latitude,pos.coords.longitude,s.lat,s.lng));
+  if(d<=s.radius){
+   if(out)out.innerHTML='📍 أنت قريب من المحل! المسافة: '+d+' متر. <b>Rock\'s Phone — باتنة</b><br><a class="btn" target="_blank" href="https://www.google.com/maps/dir/?api=1&destination='+s.lat+','+s.lng+'">الاتجاهات إلى المحل</a> <a class="btn ghost" target="_blank" href="'+waLink('0655585356','مرحباً، أنا قريب من المحل.')+'">تواصل واتساب</a>';
+  }else{
+   if(out)out.textContent='أنت بعيد عن المحل الآن ('+d+' متر). عندما تقترب لأقل من '+s.radius+' متر ستظهر لك هذه البطاقة هنا.';
+  }
+ },function(err){if(out)out.textContent='تعذّر تحديد الموقع. تأكد من السماح للمتصفح بالوصول إلى موقعك.'},{enableHighAccuracy:false,timeout:10000,maximumAge:60000})}
 function getAuth(){try{return JSON.parse(localStorage.getItem(AUTH))}catch(e){return null}}
 function setAuth(a){localStorage.setItem(AUTH,JSON.stringify(a))}
 function findCust(phone){return state.customers.find(c=>c.phone===String(phone).replace(/[^0-9]/g,''))}
@@ -75,7 +110,15 @@ function renderCustAccount(){const forms=$('custForms'),acc=$('custAccount');if(
  forms.classList.add('hidden');acc.classList.remove('hidden');
  $('custInfo').innerHTML=`<p><b>أهلاً ${esc(c.name)}</b> — ${esc(c.phone)}</p><p>الولاء: ${c.visits||0}/10</p><div class="progress"><i style="width:${pct}%"></i></div><p>${(c.visits||0)>=9?'المرة القادمة خصم 20% 🎉':'بقي لك '+(10-(c.visits||0))+' زيارة للخصم 20% في المرة العاشرة'}</p><p>دين عليك للمحل: ${fmt(c.balance||0)}</p>`;
  $('custRepairs').innerHTML=reps.length?reps.map(r=>`<p>${esc(r.id)} — ${esc(r.model)} — <span class="badge">${esc(r.status)}</span> — ${fmt(r.final||r.est)}</p>`).join(''):'<p>لا توجد تصليحات بعد. عند أول تصليح عندنا تُحسب لك زيارة.</p>'}
-function initCustTrack(){try{renderCustAccount()}catch(e){}}
+function initCustTrack(){try{renderCustAccount();setGeoOptIn(geoOptIn())}catch(e){}}
+function importData(ev){const f=ev&&ev.target&&ev.target.files&&ev.target.files[0];if(!f)return;const rd=new FileReader();
+ rd.onload=function(){try{const d=JSON.parse(rd.result);
+  if(!d||!Array.isArray(d.repairs)||!Array.isArray(d.products)||!Array.isArray(d.customers))throw new Error('bad file');
+  state=d;if(!state.settings)state.settings={lat:'35.5550',lng:'6.1740',radius:300};
+  if(!state.logs)state.logs=[];if(!state.sales)state.sales=[];if(!state.expenses)state.expenses=[];if(!state.requested)state.requested=[];
+  save();fillPartSelect();showView('dashboard');alert('تم استيراد النسخة الاحتياطية بنجاح');
+ }catch(e){alert('ملف غير صالح: يجب أن يكون نسخة احتياطية من هذا النظام (JSON).')}};
+ rd.readAsText(f);ev.target.value=''}
 function enterApp(){$('loginView').classList.add('hidden');$('appView').classList.remove('hidden');$('who').textContent='👤 '+esc(user.name)+' ('+(user.role==='owner'?'صاحب المحل':'موظف')+')';
  const nav=[['dashboard','🏠 لوحة التحكم'],['repairs','🔧 التصليحات'],['inventory','📦 المخزون'],['sales','🧾 المبيعات'],['customers','👥 الزبائن'],['reports','🏆 التقارير والطلبات'],['track','🔍 تتبع زبون'],['assistant','💬 مساعد المحل']];
  if(user.role==='owner')nav.push(['expenses','💰 المصاريف والأرباح'],['settings','⚙️ الإعدادات']);
@@ -114,8 +157,14 @@ function changeStatus(id,st){const r=state.repairs.find(x=>x.id===id);if(!r)retu
  let msg='';
  if(st==='جاهز'){msg='مرحباً '+r.name+'، هاتفك '+r.model+' أصبح جاهزاً للاستلام في Rock\'s Phone — باتنة. السعر: '+(r.final||r.est)+' دج. رقم التتبع '+r.id}
  if(st==='قيد التشخيص'&&old==='استلمنا'){msg='مرحباً '+r.name+'، بدأنا تشخيص هاتفك '+r.model+' ('+r.id+') في Rock\'s Phone. سنعلمك بالنتيجة والسعر النهائي.'}
- if(msg){state.logs.push({date:new Date().toLocaleString('ar'),text:'واتساب جاهز لـ '+r.name+' ('+r.id+'): '+msg});save();
-  alert('تم إعداد رسالة واتساب تلقائياً:\n'+msg+'\n\nاستعمل زر واتساب بجانب التصليح لإرسالها.');}
+ if(msg){
+  const tpl=st==='جاهز'?'repair_ready':'repair_fault';
+  sendWhatsAppBusiness(r.phone,msg,tpl).then(function(sent){
+   if(sent){alert('تم إرسال رسالة واتساب تلقائياً إلى '+r.name+' عبر WhatsApp Business.')}
+   else{state.logs.push({date:new Date().toLocaleString('ar'),text:'واتساب جاهز لـ '+r.name+' ('+r.id+'): '+msg});save();
+    alert('تم إعداد رسالة واتساب تلقائياً:\n'+msg+'\n\nاستعمل زر واتساب بجانب التصليح لإرسالها.');}
+  });
+ }
  save();renderRepairs();renderDashboard()}
 function delRepair(id){if(!confirm('حذف هذا التصليح؟'))return;state.repairs=state.repairs.filter(r=>r.id!==id);save();renderRepairs()}
 // --- Inventory ---
@@ -165,7 +214,9 @@ function askAssistant(){const q=$('chatIn').value.trim();if(!q)return;const box=
  else{const found=state.products.filter(p=>norm(q).split(' ').some(w=>w.length>3&&norm(p.name).includes(norm(w))));ans=found.length?found.map(p=>`${p.name}: ${p.qty} قطعة، ${fmt(p.sell)}${p.qty===0?' (غير متوفر)':''}`).join(' — '):'لم أجد هذا المنتج في المخزون. جرّب اسماً آخر، أو سجّله في قائمة الطلبات غير المتوفرة.'}
  box.innerHTML+=`<p><b>المساعد:</b> ${esc(ans)}</p>`;$('chatIn').value='';box.scrollTop=box.scrollHeight}
 // --- Settings / data ---
-function loadSettings(){$('setLat').value=state.settings.lat;$('setLng').value=state.settings.lng;$('setRadius').value=state.settings.radius}
+function loadSettings(){$('setLat').value=state.settings.lat;$('setLng').value=state.settings.lng;$('setRadius').value=state.settings.radius;
+ try{const el=$('syncStatus');if(el)el.textContent=(window.RockSync&&window.RockSync.isConfigured())?'المزامنة مفعّلة — Supabase جاهز.':'محلي فقط — لم تُضبط المزامنة بعد (انسخ supabase-config.example.js إلى supabase-config.js واملأ المفاتيح، انظر README).'}catch(e){}
+ try{const w=$('waStatus');if(w)w.textContent=waBusinessConfigured()?'WhatsApp Business مفعّل — الإرسال تلقائي.':'واتساب: روابط wa.me فقط (الإرسال التلقائي يحتاج إعداد WhatsApp Business، انظر README).'}catch(e){}}
 function saveSettings(){state.settings={lat:$('setLat').value,lng:$('setLng').value,radius:+($('setRadius').value||300)};save();alert('تم حفظ إعدادات الموقع والتذكير. التذكير الكامل يحتاج تطبيق الزبون + إذن الموقع + موافقته.')}
 function exportData(){const b=new Blob([JSON.stringify(state,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='rocks-phone-backup.json';a.click()}
 function resetDemo(){if(!confirm('إعادة تعيين بيانات العرض؟ سيتم استبدال كل البيانات الحالية.'))return;state=seed();save();fillPartSelect();showView('dashboard');alert('تمت إعادة تعيين بيانات العرض')}

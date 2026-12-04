@@ -1,0 +1,1 @@
+{"description":"Rock's Phone — shop management system (Batna). Electron desktop wrapper.","devDependencies":{"electron":"^33.0.0","electron-builder":"^25.0.0"},"main":"main.js","name":"rocks-phone-shop","private":true,"scripts":{"build:linux":"electron-builder --linux","build:win":"electron-builder --win --x64","start":"electron ."},"version":"1.0.0"}

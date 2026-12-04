@@ -1,0 +1,1 @@
+{"appId":"com.rocksphone.customer","appName":"Rock's Phone — تتبع الزبون","plugins":{"Geolocation":{"permissions":["ACCESS_FINE_LOCATION","ACCESS_COARSE_LOCATION"]},"LocalNotifications":{"smallIcon":"ic_stat_icon_config_sample"}},"server":{"androidScheme":"https"},"webDir":"."}
