@@ -50,7 +50,7 @@
 التطبيق يعمل بالكامل دون إنترنت بعد أول تحميل (Service Worker + localStorage). البيانات محفوظة على جهازك فقط في v1.
 
 ## الربط لاحقاً (GitHub + Supabase) — مجاناً
-- **GitHub (اسم المستخدم: Rocks-Phone):** أنشئ مستودعاً خاصاً باسم مثلاً `rocks-phone-shop`، وارفع إليه محتويات هذا المجلد. هذا يحفظ نسخة احتياطية من الكود ويمكنك من استضافة صفحة التتبع عبر GitHub Pages مجاناً.
+- **GitHub (اسم المستخدم: Rocks-Phone):** أنشئ مستودعاً خاصاً باسم مثلاً `rocks-phone-shop`، وارفع إليه محتويات هذا المجلد. هذا يحفظ نسخة احتياطية من الكود ويمكنك من استضافة صفحة التتبع عبر GitHub Pages مجاناً. المستودع `rocks-phone-shop` موجود الآن على GitHub، لكن Pages لم تُفعَّل بعد — فعّلها من Settings > Pages > Branch: main، Folder: / (root)، ثم Save. بعدها رابط المتابعة المباشر للزبائن: https://rocks-phone.github.io/rocks-phone-shop/track.html
 - **Supabase (الخطة المجانية):** أنشئ مشروعاً مجانياً، وأنشئ جداول بنفس أسماء البيانات (repairs, products, customers, sales, expenses, requested)، ثم استبدل طبقة الحفظ في `app.js` (دالتي `load`/`save`) باستدعاءات Supabase. حتى ذلك الحين التطبيق محلي فقط — لا يُنشئ أي حسابات ولا يستعمل أي بيانات اعتماد حقيقية.
 - لا تخزن أي كلمة سر في الكود أو في GitHub.
 
