@@ -3,14 +3,30 @@
 // How it works:
 // - The app ALWAYS works on localStorage first (offline). Nothing here blocks
 //   the UI, and if Supabase is not configured, nothing is sent anywhere.
-// - If the user copies supabase-config.example.js to supabase-config.js and
-//   fills in a real URL + anon key, every save() is queued and pushed to
-//   Supabase (upsert per table). "مزامنة الآن" in Settings pulls remote rows
-//   and merges them (a row that exists only remotely is added locally).
+// - Configure from the app itself: Settings -> "المزامنة المشتركة" has two
+//   fields (Project URL + Publishable key), saved in this browser's
+//   localStorage under 'rocksphone_supabase_config' — never in a file, never
+//   uploaded to GitHub. The old file method (copy supabase-config.example.js
+//   to supabase-config.js) still works as a fallback.
+// - When configured, every save() is queued and pushed to Supabase (upsert
+//   per table). "مزامنة الآن" in Settings pulls remote rows and merges them
+//   (a row that exists only remotely is added locally).
 // - Config files are loaded dynamically; a missing file is simply ignored.
 // - No passwords, tokens or keys are stored in this file.
 (function () {
   var cfg = null, timer = null, lastStatus = 'local';
+  var STORAGE_KEY = 'rocksphone_supabase_config';
+
+  function readStoredConfig() {
+    try {
+      if (typeof localStorage === 'undefined') return null;
+      var raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return null;
+      var c = JSON.parse(raw);
+      if (c && c.url && (c.anonKey || c.key)) return { url: String(c.url).trim(), anonKey: String(c.anonKey || c.key).trim() };
+    } catch (e) {}
+    return null;
+  }
 
   function loadConfigFile(src, onload) {
     try {
@@ -25,10 +41,16 @@
 
   function getConfig() {
     if (cfg) return cfg;
+    // 1) Settings UI config saved in localStorage (no file editing needed)
+    var stored = readStoredConfig();
+    if (stored) { cfg = stored; return cfg; }
+    // 2) Fallback: optional supabase-config.js file
     var c = (typeof window !== 'undefined' && window.SUPABASE_CONFIG) || null;
     if (c && c.url && c.anonKey) { cfg = c; return cfg; }
     return null;
   }
+
+  function refreshConfig() { cfg = null; }
 
   function headers() {
     var c = getConfig();
@@ -114,7 +136,7 @@
   }
 
   function queueSync() {
-    if (!getConfig()) { setStatus('محلي فقط — لم تُضبط المزامنة بعد (انظر README)'); return; }
+    if (!getConfig()) { setStatus('محلي فقط — لم تُضبط المزامنة بعد (أدخل الرابط والمفتاح في الإعدادات).'); return; }
     setStatus('مزامنة معلّقة…');
     if (timer) clearTimeout(timer);
     timer = setTimeout(function () { syncNow(true); }, 1500);
@@ -122,7 +144,7 @@
 
   function syncNow(quiet) {
     var c = getConfig();
-    if (!c) { setStatus('المزامنة غير مفعّلة — انسخ supabase-config.example.js إلى supabase-config.js واملأ المفاتيح.'); return Promise.resolve(false); }
+    if (!c) { setStatus('المزامنة غير مفعّلة — أدخل رابط المشروع والمفتاح في الإعدادات ← المزامنة المشتركة.'); return Promise.resolve(false); }
     var st = getState();
     if (!st) return Promise.resolve(false);
     setStatus('جارٍ المزامنة مع Supabase…');
@@ -143,7 +165,7 @@
       });
     }).catch(function (e) {
       setStatus('تعذّرت المزامنة: ' + (e && e.message ? e.message : e) + ' — البيانات المحلية سليمة، أعد المحاولة لاحقاً.');
-      if (!quiet && typeof alert === 'function') alert('تعذّرت المزامنة. تحقق من إعدادات Supabase في README.');
+      if (!quiet && typeof alert === 'function') alert('تعذّرت المزامنة. تحقق من الرابط والمفتاح في الإعدادات.');
       return false;
     });
   }
@@ -151,11 +173,14 @@
   // Try to load the (optional) config files. Missing files are ignored.
   loadConfigFile('supabase-config.js', function () { if (getConfig()) setStatus('المزامنة مفعّلة — Supabase جاهز.'); });
   loadConfigFile('whatsapp-config.js', function () {});
+  // Settings-UI config (localStorage) needs no file: show its status at once.
+  try { if (getConfig()) setStatus('المزامنة مفعّلة — Supabase جاهز.'); } catch (e) {}
 
   window.RockSync = {
     isConfigured: function () { return !!getConfig(); },
     status: function () { return lastStatus; },
     queueSync: queueSync,
-    syncNow: syncNow
+    syncNow: syncNow,
+    refreshConfig: refreshConfig
   };
 })();

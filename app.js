@@ -1,5 +1,5 @@
 // Rock's Phone — shop management, v1, offline-first, localStorage only
-const KEY='rocksphone_shop_v1', AUTH='rocksphone_auth_v1', CUST_AUTH='rocksphone_cust_auth_v1', CUST_SESS='rocksphone_cust_session_v1';
+const KEY='rocksphone_shop_v1', AUTH='rocksphone_auth_v1', CUST_AUTH='rocksphone_cust_auth_v1', CUST_SESS='rocksphone_cust_session_v1', SUPA_CFG='rocksphone_supabase_config';
 const STATUSES=['استلمنا','قيد التشخيص','قيد التصليح','جاهز','تم التسليم'];
 let state=null, user=null;
 function $(id){return document.getElementById(id)}
@@ -215,8 +215,24 @@ function askAssistant(){const q=$('chatIn').value.trim();if(!q)return;const box=
  box.innerHTML+=`<p><b>المساعد:</b> ${esc(ans)}</p>`;$('chatIn').value='';box.scrollTop=box.scrollHeight}
 // --- Settings / data ---
 function loadSettings(){$('setLat').value=state.settings.lat;$('setLng').value=state.settings.lng;$('setRadius').value=state.settings.radius;
- try{const el=$('syncStatus');if(el)el.textContent=(window.RockSync&&window.RockSync.isConfigured())?'المزامنة مفعّلة — Supabase جاهز.':'محلي فقط — لم تُضبط المزامنة بعد (انسخ supabase-config.example.js إلى supabase-config.js واملأ المفاتيح، انظر README).'}catch(e){}
+ fillSupabaseConfig();
+ try{const el=$('syncStatus');if(el)el.textContent=(window.RockSync&&window.RockSync.isConfigured())?'المزامنة مفعّلة — Supabase جاهز.':'محلي فقط — لم تُضبط المزامنة بعد (أدخل الرابط والمفتاح في الإعدادات أدناه).'}catch(e){}
  try{const w=$('waStatus');if(w)w.textContent=waBusinessConfigured()?'WhatsApp Business مفعّل — الإرسال تلقائي.':'واتساب: روابط wa.me فقط (الإرسال التلقائي يحتاج إعداد WhatsApp Business، انظر README).'}catch(e){}}
+// --- Supabase sync config from the Settings UI (saved on this device only) ---
+function getSupabaseConfig(){try{const raw=localStorage.getItem(SUPA_CFG);if(!raw)return null;const c=JSON.parse(raw);if(c&&c.url&&c.anonKey)return {url:String(c.url).trim(),anonKey:String(c.anonKey).trim()}}catch(e){}return null}
+function fillSupabaseConfig(){const c=getSupabaseConfig();const u=$('sbUrl'),k=$('sbKey');if(u)u.value=c?c.url:'';if(k)k.value=c?c.anonKey:''}
+function saveSupabaseConfig(){const url=($('sbUrl')?.value||'').trim(),key=($('sbKey')?.value||'').trim();
+ if(!url.startsWith('https://')||!url.includes('.supabase.co')){alert('أدخل رابط مشروع صحيح، يبدا بـ https:// وينتهي بـ .supabase.co');return}
+ if(key.length<10){alert('أدخل المفتاح (Publishable key) كاملاً');return}
+ try{localStorage.setItem(SUPA_CFG,JSON.stringify({url,anonKey:key}))}catch(e){alert('تعذّر حفظ الإعدادات في هذا المتصفح');return}
+ try{if(window.RockSync&&window.RockSync.refreshConfig)window.RockSync.refreshConfig()}catch(e){}
+ try{const el=$('syncStatus');if(el)el.textContent='المزامنة مفعّلة — Supabase جاهز.'}catch(e){}
+ alert('تم حفظ إعدادات المزامنة. اضغط "مزامنة الآن" للتجربة.')}
+function clearSupabaseConfig(){try{localStorage.removeItem(SUPA_CFG)}catch(e){}
+ try{if(window.RockSync&&window.RockSync.refreshConfig)window.RockSync.refreshConfig()}catch(e){}
+ const u=$('sbUrl'),k=$('sbKey');if(u)u.value='';if(k)k.value='';
+ try{const el=$('syncStatus');if(el)el.textContent='محلي فقط — لم تُضبط المزامنة بعد (أدخل الرابط والمفتاح في الإعدادات أدناه).'}catch(e){}
+ alert('تم مسح إعدادات المزامنة. التطبيق يعمل محلياً فقط.')}
 function saveSettings(){state.settings={lat:$('setLat').value,lng:$('setLng').value,radius:+($('setRadius').value||300)};save();alert('تم حفظ إعدادات الموقع والتذكير. التذكير الكامل يحتاج تطبيق الزبون + إذن الموقع + موافقته.')}
 function exportData(){const b=new Blob([JSON.stringify(state,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='rocks-phone-backup.json';a.click()}
 function resetDemo(){if(!confirm('إعادة تعيين بيانات العرض؟ سيتم استبدال كل البيانات الحالية.'))return;state=seed();save();fillPartSelect();showView('dashboard');alert('تمت إعادة تعيين بيانات العرض')}
