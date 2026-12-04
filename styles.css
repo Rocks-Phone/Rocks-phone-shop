@@ -159,16 +159,35 @@ th,td{border-bottom:1px solid rgba(255,255,255,.12);padding:8px;text-align:right
 .slider-card input[type=range]{flex:1;min-width:220px;accent-color:var(--accent)}
 .slider-card .val{font-weight:700;color:var(--accent);min-width:90px;text-align:center}
 /* ---- floating AI assistant button (like Muse: alive, glowing, breathing) ---- */
-.fab{position:fixed;bottom:22px;left:22px;z-index:50;width:66px;height:66px;border-radius:50%;border:2px solid rgba(125,211,252,.8);cursor:pointer;
+.fab{position:fixed;bottom:22px;left:22px;z-index:50;width:66px;height:66px;border-radius:50%;border:2px solid rgba(125,211,252,.8);cursor:pointer;padding:0;overflow:hidden;
   background:radial-gradient(circle at 35% 30%, #bae6fd, #38bdf8 45%, #0e7490 100%);
   box-shadow:0 0 0 0 rgba(56,189,248,.5), 0 10px 30px rgba(0,0,0,.5), 0 0 28px rgba(56,189,248,.55);
-  display:flex;align-items:center;justify-content:center;font-size:30px;
+  display:flex;align-items:center;justify-content:center;
   animation:fabFloat 3.2s ease-in-out infinite, fabPulse 2.4s ease-in-out infinite}
 .fab:hover{transform:scale(1.08)}
-.fab .fab-face{animation:fabBlink 4.5s infinite}
+/* ---- Rocks plush avatar: ALIVE, not a static picture ---- */
+/* rocksAlive (4s, infinite, on load): gentle bob + sway + breathing scale + a quick blink squash.
+   rocksTalk (0.9s, fast wiggle) plays while Rocks is replying — .talking is added by rocksTalk() in app.js. */
+.fab img.fab-face{width:112%;height:112%;margin:-6%;object-fit:cover;border-radius:50%;display:block;will-change:transform;animation:rocksAlive 4s ease-in-out infinite}
+.rocks-avatar{width:46px;height:46px;border-radius:50%;object-fit:cover;vertical-align:middle;margin-inline-end:8px;border:2px solid rgba(125,211,252,.8);box-shadow:0 0 14px rgba(56,189,248,.5);will-change:transform;animation:rocksAlive 4s ease-in-out infinite}
+.rocks-avatar.talking{animation:rocksTalk .9s ease-in-out infinite}
+#aiFab.talking img.fab-face{animation:rocksTalk .9s ease-in-out infinite}
+@keyframes rocksAlive{
+  0%,100%{transform:translateY(0) rotate(-2deg) scale(1,1)}
+  25%{transform:translateY(-4px) rotate(2deg) scale(1.04,1.02)}
+  50%{transform:translateY(0) rotate(-2deg) scale(1,1)}
+  75%{transform:translateY(-3px) rotate(2deg) scale(1.03,1.01)}
+  88%{transform:translateY(0) rotate(0deg) scale(1,.14)}
+  92%{transform:translateY(0) rotate(0deg) scale(1,1)}
+}
+@keyframes rocksTalk{
+  0%,100%{transform:translateY(0) rotate(-9deg) scale(1.06,1)}
+  25%{transform:translateY(-5px) rotate(9deg) scale(1.09,1.03)}
+  50%{transform:translateY(0) rotate(-9deg) scale(1.06,.92)}
+  75%{transform:translateY(-5px) rotate(9deg) scale(1.09,1.03)}
+}
 @keyframes fabFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
 @keyframes fabPulse{0%{box-shadow:0 0 0 0 rgba(56,189,248,.45),0 10px 30px rgba(0,0,0,.5),0 0 28px rgba(56,189,248,.55)}70%{box-shadow:0 0 0 16px rgba(56,189,248,0),0 10px 30px rgba(0,0,0,.5),0 0 28px rgba(56,189,248,.55)}100%{box-shadow:0 0 0 0 rgba(56,189,248,0),0 10px 30px rgba(0,0,0,.5),0 0 28px rgba(56,189,248,.55)}}
-@keyframes fabBlink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
 .fab.wave{animation:fabWave .8s ease-in-out}
 @keyframes fabWave{0%,100%{transform:rotate(0)}25%{transform:rotate(-14deg) scale(1.1)}60%{transform:rotate(12deg) scale(1.1)}}
 @media(max-width:1100px){.rings{grid-template-columns:repeat(2,1fr)}}
