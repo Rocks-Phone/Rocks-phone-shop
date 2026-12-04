@@ -1,5 +1,1 @@
-{
-  "version": "3.1.2",
-  "date": "2026-12-04",
-  "notes": "Mobile Facebook-style layout (bottom tab bar), male Rocks plush avatar without background, statue app icon, money-image fix, in-app update without reinstall"
-}
+{"date":"2026-12-04","notes":"Microphone fix for Rocks voice input in the owner app (RECORD_AUDIO permission + WebView audio capture grant), mobile Facebook-style layout, male Rocks plush avatar without background, statue app icon, money-image fix, in-app update without reinstall","version":"3.1.3"}

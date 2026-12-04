@@ -40,8 +40,26 @@ public class MainActivity extends Activity {
         web.setWebChromeClient(new WebChromeClient() {
             @Override
             public void onPermissionRequest(PermissionRequest request) {
-                // Camera for the barcode scanner — only after the owner taps "scan" in the page.
-                request.grant(request.getResources());
+                // Grant only the resources the app actually holds permission for:
+                // - RESOURCE_VIDEO_CAPTURE (camera) for the barcode scanner
+                // - RESOURCE_AUDIO_CAPTURE (microphone) for Rocks voice input
+                // Anything else is denied, so the WebView never gets a
+                // capability the user did not approve.
+                String[] wanted = request.getResources();
+                java.util.List<String> granted = new java.util.ArrayList<>();
+                for (String r : wanted) {
+                    if (PermissionRequest.RESOURCE_VIDEO_CAPTURE.equals(r)
+                            && checkSelfPermission(Manifest.permission.CAMERA)
+                                    == PackageManager.PERMISSION_GRANTED) {
+                        granted.add(r);
+                    } else if (PermissionRequest.RESOURCE_AUDIO_CAPTURE.equals(r)
+                            && checkSelfPermission(Manifest.permission.RECORD_AUDIO)
+                                    == PackageManager.PERMISSION_GRANTED) {
+                        granted.add(r);
+                    }
+                }
+                if (granted.isEmpty()) request.deny();
+                else request.grant(granted.toArray(new String[0]));
             }
 
             @Override
@@ -67,7 +85,10 @@ public class MainActivity extends Activity {
             }
         });
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-            requestPermissions(new String[]{Manifest.permission.CAMERA}, REQ_CODE);
+            // Camera for the barcode scanner / product photos, microphone for
+            // Rocks voice input — both only used when the owner taps them.
+            requestPermissions(new String[]{Manifest.permission.CAMERA,
+                    Manifest.permission.RECORD_AUDIO}, REQ_CODE);
         }
         web.loadUrl("file:///android_asset/index.html");
     }
@@ -88,7 +109,8 @@ public class MainActivity extends Activity {
     @Override
     public void onRequestPermissionsResult(int code, String[] perms, int[] results) {
         super.onRequestPermissionsResult(code, perms, results);
-        // Barcode scan and photo picker stay off unless the owner grants camera.
+        // Barcode scan and photo picker stay off unless the owner grants camera;
+        // Rocks voice input stays off unless the owner grants microphone.
     }
 
     @Override

@@ -10,9 +10,14 @@ function createWindow() {
   const win = new BrowserWindow({
     width: 1280, height: 800,
     title: "Rock's Phone — إدارة المحل",
+    icon: path.join(__dirname, 'icon.ico'),
     webPreferences: { nodeIntegration: false, contextIsolation: true, sandbox: true }
   });
-  win.loadFile(path.join(__dirname, '..', 'index.html'));
+  // In dev, web files live in ../ ; in the packaged app they are in ./web
+  const fs = require('fs');
+  const packagedIndex = path.join(__dirname, 'web', 'index.html');
+  const devIndex = path.join(__dirname, '..', 'index.html');
+  win.loadFile(fs.existsSync(packagedIndex) ? packagedIndex : devIndex);
   win.setMenuBarVisibility(false);
 }
 
