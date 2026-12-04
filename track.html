@@ -1,0 +1,9 @@
+<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>تتبع التصليح — Rock's Phone</title><link rel="stylesheet" href="styles.css"><link rel="manifest" href="manifest.json"></head><body>
+<header class="top"><div><h1>👑 <span>Rock's Phone</span></h1><small>You Break I Fix — باتنة — 0655585356</small></div></header>
+<main style="max-width:700px;margin:auto"><div class="card"><h2>تتبع حالة هاتفك</h2><p>أدخل رقم التتبع (مثل RP-1001) أو رقم هاتفك.</p><input id="tQuery" placeholder="RP-1001 أو 06xxxxxxxx"><button class="btn" onclick="doTrack()">تتبع</button><div id="trackOut"></div><p class="muted">لإضافة هذه الصفحة إلى الشاشة الرئيسية على آيفون: افتحها في سفاري ← مشاركة ← إضافة إلى الشاشة الرئيسية. لا حاجة لـ App Store.</p></div>
+<div class="card" id="custForms"><h2>حسابي — زبون وفي</h2><p>افتح حسابك باسمك وحدك من هنا، وتُحسب لك الزيارات والتصليحات، وفي المرة العاشرة تحصل على خصم 20%.</p>
+<h3>إنشاء حساب جديد</h3><label>اسمك</label><input id="cName" placeholder="اسمك الكامل"><label>رقم هاتفك</label><input id="cPhone" placeholder="06xxxxxxxx"><label>كلمة سر لحسابك</label><input id="cPass" type="password" placeholder="اختر كلمة سر"><button class="btn" onclick="custSignup()">إنشاء حسابي</button>
+<h3>أو سجّل الدخول لحسابك</h3><label>رقم هاتفك</label><input id="clPhone" placeholder="06xxxxxxxx"><label>كلمة السر</label><input id="clPass" type="password" placeholder="كلمة السر"><button class="btn ghost" onclick="custLogin()">دخول لحسابي</button><p id="custMsg" style="color:#991b1b"></p></div>
+<div class="card hidden" id="custAccount"><h2>حسابي</h2><div id="custInfo"></div><h3>تصليحاتي</h3><div id="custRepairs"></div><button class="btn ghost" onclick="custLogout()">خروج من حسابي</button></div>
+<p class="muted" style="text-align:center">الأسعار بالدينار الجزائري (دج).</p></main>
+<script src="app.js"></script></body></html>
