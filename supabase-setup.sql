@@ -11,3 +11,6 @@ create policy "open" on repairs for all using (true) with check (true);
 create policy "open" on products for all using (true) with check (true);
 create policy "open" on customers for all using (true) with check (true);
 create policy "open" on sales for all using (true) with check (true);
+-- v3.1.4: payment method on sales (BaridiMob / EDAHABIA / CIB) + transfer reference
+alter table sales add column if not exists pay_method text;
+alter table sales add column if not exists pay_ref text;

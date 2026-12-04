@@ -93,7 +93,17 @@
     var rows = rowsFor(table, st);
     if (!rows.length) return Promise.resolve(0);
     var q = onConflict(table) ? ('?on_conflict=' + onConflict(table)) : '';
-    return rest(table + q, 'POST', rows).then(function () { return rows.length; });
+    function post(rs) { return rest(table + q, 'POST', rs); }
+    return post(rows).catch(function (e) {
+      // v3.1.4: sales carry pay_method/pay_ref. If the Supabase table does not
+      // have those columns yet (owner has not run the ALTER in supabase-setup.sql),
+      // PostgREST answers 400 — retry with the base columns so sync keeps working.
+      if (table === 'sales' && /400/.test(String(e && e.message))) {
+        var base = rows.map(function (s) { return {id: s.id, date: s.date, product: s.product, qty: s.qty, total: s.total, paid: s.paid, phone: s.phone, name: s.name}; });
+        return post(base);
+      }
+      throw e;
+    }).then(function () { return rows.length; });
   }
 
   function pullTable(table) {

@@ -10,7 +10,7 @@ function createWindow() {
   const win = new BrowserWindow({
     width: 1280, height: 800,
     title: "Rock's Phone — إدارة المحل",
-    icon: path.join(__dirname, 'icon.ico'),
+    icon: path.join(__dirname, 'web', 'icon.png'),
     webPreferences: { nodeIntegration: false, contextIsolation: true, sandbox: true }
   });
   // In dev, web files live in ../ ; in the packaged app they are in ./web

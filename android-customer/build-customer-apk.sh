@@ -37,7 +37,7 @@ echo "== aapt2 link =="
 "$AAPT2" link -o "$MANUAL/app-unaligned.apk" -I "$ANDROID_JAR" \
   --manifest app/src/main/AndroidManifest.xml --java "$MANUAL/gen" \
   --min-sdk-version 29 --target-sdk-version 34 \
-  --version-code 5 --version-name 3.1.3 "$MANUAL/compiled-res.zip"
+  --version-code 6 --version-name 3.1.4 "$MANUAL/compiled-res.zip"
 echo "== javac =="
 "$JAVA_HOME/bin/javac" -encoding UTF-8 -cp "$ANDROID_JAR" -d "$MANUAL/classes" \
   "$MANUAL/gen/com/rocksphone/customer/R.java" \

@@ -1,5 +1,5 @@
-// Service worker — offline cache for Rock's Phone shop app (v3.1.3: microphone fix for Rocks voice input)
-const CACHE = 'rocks-phone-v3-1-3';
+// Service worker — offline cache for Rock's Phone shop app (v3.1.4: BaridiMob payment + WhatsApp Business API settings)
+const CACHE = 'rocks-phone-v3-1-4';
 const FILES = ['index.html','track.html','styles.css','app.js','sync.js','manifest.json','icon.svg','version.json'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(()=>self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil((async()=>{
