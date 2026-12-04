@@ -1,1 +1,5 @@
-{"date": "2026-12-04", "notes": "Rocks plush avatar (animated, alive) replacing the glowing orb", "version": "3.1.1"}
+{
+  "version": "3.1.2",
+  "date": "2026-12-04",
+  "notes": "Mobile Facebook-style layout (bottom tab bar), male Rocks plush avatar without background, statue app icon, money-image fix, in-app update without reinstall"
+}

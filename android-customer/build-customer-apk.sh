@@ -22,7 +22,7 @@ mkdir -p "$MANUAL/compiled-res" "$MANUAL/gen" "$MANUAL/classes" "$MANUAL/dex" "$
 
 # Assets: copy the current PWA tracking files into the APK.
 mkdir -p app/src/main/assets
-cp ../track.html ../app.js ../sync.js ../styles.css ../manifest.json ../icon.svg ../version.json ../rocks-plush.webp app/src/main/assets/
+cp ../track.html ../app.js ../sync.js ../styles.css ../manifest.json ../icon.svg ../icon.png ../version.json ../rocks-plush.webp app/src/main/assets/
 
 # Debug keystore (local only, never commit a release keystore).
 if [ ! -f debug.keystore ]; then
@@ -37,7 +37,7 @@ echo "== aapt2 link =="
 "$AAPT2" link -o "$MANUAL/app-unaligned.apk" -I "$ANDROID_JAR" \
   --manifest app/src/main/AndroidManifest.xml --java "$MANUAL/gen" \
   --min-sdk-version 29 --target-sdk-version 34 \
-  --version-code 3 --version-name 3.1.1 "$MANUAL/compiled-res.zip"
+  --version-code 4 --version-name 3.1.2 "$MANUAL/compiled-res.zip"
 echo "== javac =="
 "$JAVA_HOME/bin/javac" -encoding UTF-8 -cp "$ANDROID_JAR" -d "$MANUAL/classes" \
   "$MANUAL/gen/com/rocksphone/customer/R.java" \
