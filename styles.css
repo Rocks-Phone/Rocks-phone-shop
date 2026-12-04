@@ -150,6 +150,8 @@ th,td{border-bottom:1px solid rgba(255,255,255,.12);padding:8px;text-align:right
 /* ---- barcode ---- */
 .barcode-box video{width:100%;max-width:420px;border-radius:14px;border:1px solid var(--glass-edge);background:#000}
 .thumb{width:64px;height:64px;object-fit:cover;border-radius:10px;border:1px solid var(--glass-edge);vertical-align:middle}
+/* ---- update banner ---- */
+.update-banner{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 18px;margin-bottom:18px;position:sticky;top:10px;z-index:40;font-weight:700}
 /* ---- glass slider ---- */
 .slider-card{padding:18px 22px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
 .slider-card h3{margin:0;font-size:16px}

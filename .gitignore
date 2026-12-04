@@ -7,5 +7,7 @@ electron/node_modules/
 # Capacitor / Android build output
 android-customer/app/build/
 android-customer/build/
+android-owner/app/build/
+android-owner/build/
 *.keystore
 *.jks
