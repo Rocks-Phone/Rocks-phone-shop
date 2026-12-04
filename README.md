@@ -56,9 +56,10 @@
 - فعّل Pages من: المستودع ← **Settings** ← **Pages** ← Source: **Deploy from a branch** ← Branch: **main** ← Folder: **/ (root)** ← **Save**.
 - ملف `.nojekyll` موجود في جذر المستودع حتى لا يعالج GitHub الموقع بـ Jekyll ويكسر الملفات.
 - بعد الحفظ، انتظر بضع دقائق حتى يكتمل البناء (قد يظهر 404 مؤقتاً أثناء البناء الأول — هذا طبيعي). الرابط:
-  https://rocks-phone.github.io/rocks-phone-shop/
+  https://rocks-phone.github.io/Rocks-phone-shop/
   وصفحة التتبع:
-  https://rocks-phone.github.io/rocks-phone-shop/track.html
+  https://rocks-phone.github.io/Rocks-phone-shop/track.html
+  (انتبه: اسم المستودع يبدأ بحرف R كبير — الرابط حساس لحالة الأحرف، والرابط بأحرف صغيرة يعطي 404.)
 - إذا بقي الرابط 404 بعد 10 دقائق: تأكد من أن الفرع `main` وفيه ملف `index.html` في الجذر، وادفع أي تعديل جديد (commit) ليعيد GitHub البناء.
 
 ## المزامنة المشتركة (Supabase — مجاني)
