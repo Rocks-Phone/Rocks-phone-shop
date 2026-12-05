@@ -227,3 +227,13 @@ th,td{border-bottom:1px solid rgba(255,255,255,.12);padding:8px;text-align:right
   .tabbar button.active .ic{filter:drop-shadow(0 0 6px rgba(56,189,248,.7))}
 }
 @media print{header.top,nav.side,.noprint,.fab,.dua-bar{display:none!important}body{background:#fff;color:#000}main{max-width:100%}}
+
+/* v3.1.5 — loyalty card, stamps, nearby reminder, today-offer presets */
+.loyalty-card{text-align:center}
+.loyalty-card .stamp-dots{display:flex;gap:6px;justify-content:center;margin:12px 0;flex-wrap:wrap}
+.loyalty-card .stamp-dot{width:28px;height:28px;border-radius:50%;border:2px solid var(--accent);display:inline-flex;align-items:center;justify-content:center;font-size:15px;font-weight:700;color:var(--accent);background:rgba(56,189,248,.08)}
+.loyalty-card .stamp-dot.on{background:linear-gradient(135deg,var(--accent),#0ea5e9);color:#06202e;border-color:var(--accent)}
+.loyalty-card img.qr{width:180px;height:180px;border-radius:12px;background:#fff;padding:6px;margin:6px auto}
+.nearby-card{border:1px solid var(--glass-edge);border-radius:var(--glass-radius);padding:12px;margin-top:10px;background:rgba(56,189,248,.10)}
+.preset-row{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 10px}
+.offer-card{margin-top:10px}

@@ -1,5 +1,5 @@
 {
-  "date": "2026-12-04",
-  "notes": "BaridiMob e-payment (RIP in Settings, payment slip on invoice, totals by method) + WhatsApp Business API fields in Settings (auto-send via Cloud API v21.0, test button, masked token)",
-  "version": "3.1.4"
+  "version": "3.1.5",
+  "date": "2026-12-05",
+  "notes": "Digital loyalty card in customer app (stamps X/10 + QR, same 20%-on-10th rule, stamp counted on delivery) + nearby reminder on app-open within 300 m (PWA cannot background-geofence — honest limit in UI) + one-tap 'عرض اليوم' mass promo with owner approval before any WhatsApp send (wa.me links or WhatsApp Business promo_offer template)"
 }
