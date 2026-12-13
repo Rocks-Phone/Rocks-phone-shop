@@ -1,5 +1,1 @@
-{
-  "version": "3.1.5",
-  "date": "2026-12-05",
-  "notes": "Digital loyalty card in customer app (stamps X/10 + QR, same 20%-on-10th rule, stamp counted on delivery) + nearby reminder on app-open within 300 m (PWA cannot background-geofence — honest limit in UI) + one-tap 'عرض اليوم' mass promo with owner approval before any WhatsApp send (wa.me links or WhatsApp Business promo_offer template)"
-}
+{"date":"2026-12-13","notes":"New dark Frandroid-style theme (dark navy, purple/pink/blue gradients, rounded cards) + thin line icons with per-section accent colors, phone and desktop. Includes v3.1.6: digital loyalty card in customer app (stamps X/10 + QR, 20%-on-10th rule) + nearby reminder + one-tap عرض اليوم mass promo with owner approval + PhoneCheck v1.1 (used-phone checker with seller certificate QR) bundled as PhoneCheck.apk download under فحص الهاتف.","version":"3.1.7"}
